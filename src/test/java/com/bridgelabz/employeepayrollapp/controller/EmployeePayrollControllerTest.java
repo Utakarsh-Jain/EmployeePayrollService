@@ -155,4 +155,53 @@ class EmployeePayrollControllerTest {
                 .andExpect(content().json("[]"));
     }
 
+    // Test GET employee by ID with zero or out-of-range ID returns 404.
+    @Test
+    void testGetEmployeeByInvalidIds() throws Exception {
+        mockMvc.perform(get("/employeepayrollservice/get/0"))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(get("/employeepayrollservice/get/99"))
+                .andExpect(status().isNotFound());
+    }
+
+    // Test GET all employees returns all created employees in insertion order.
+    @Test
+    void testGetAllEmployeesWithMultipleRecords() throws Exception {
+        mockMvc.perform(post("/employeepayrollservice/create")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "name": "Lisa",
+                                    "salary": 2000
+                                }
+                                """))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/employeepayrollservice/create")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "name": "John",
+                                    "salary": 3500
+                                }
+                                """))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/employeepayrollservice/"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].name").value("Lisa"))
+                .andExpect(jsonPath("$[1].name").value("John"));
+    }
+
+    // Test DELETE with non-positive ID returns 404 with message and requested id.
+    @Test
+    void testDeleteEmployeeWithZeroIdReturnsNotFoundDetails() throws Exception {
+        mockMvc.perform(delete("/employeepayrollservice/delete/0"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Employee not found"))
+                .andExpect(jsonPath("$.id").value(0));
+    }
+
 }

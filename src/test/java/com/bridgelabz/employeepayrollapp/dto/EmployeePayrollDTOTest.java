@@ -31,10 +31,14 @@ class EmployeePayrollDTOTest {
     void testDefaultConstructorAndSetters() {
         EmployeePayrollDTO dto = new EmployeePayrollDTO();
 
+        // Verify initial default field values before setting properties.
+        assertNull(dto.getName());
+        assertEquals(0.0, dto.getSalary());
+
         dto.setName("John");
-        dto.setSalary(3000);
+        dto.setSalary(3000.50);
 
         assertEquals("John", dto.getName());
-        assertEquals(3000, dto.getSalary());
+        assertEquals(3000.50, dto.getSalary());
     }
 }
