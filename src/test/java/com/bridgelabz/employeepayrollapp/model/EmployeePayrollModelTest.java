@@ -32,10 +32,14 @@ class EmployeePayrollModelTest {
         EmployeePayrollModel employee =
                 new EmployeePayrollModel();
 
+        // Verify initial default field values before setting properties.
+        assertNull(employee.getName());
+        assertEquals(0.0, employee.getSalary());
+
         employee.setName("John");
-        employee.setSalary(3000);
+        employee.setSalary(3000.75);
 
         assertEquals("John", employee.getName());
-        assertEquals(3000, employee.getSalary());
+        assertEquals(3000.75, employee.getSalary());
     }
 }

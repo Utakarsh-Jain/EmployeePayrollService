@@ -149,4 +149,75 @@ class EmployeePayrollServiceTest {
                 employeePayrollService.getEmployeePayrollData().isEmpty()
         );
     }
+
+    // Test retrieving an employee with zero or negative IDs returns null.
+    @Test
+    void testGetEmployeePayrollDataByNonPositiveId() {
+        employeePayrollService.addEmployeePayrollData(
+                new EmployeePayrollDTO("Lisa", 2000)
+        );
+
+        assertNull(employeePayrollService.getEmployeePayrollDataById(0));
+        assertNull(employeePayrollService.getEmployeePayrollDataById(-1));
+        assertNull(employeePayrollService.getEmployeePayrollDataById(2));
+    }
+
+    // Test managing multiple employees and 1-based index shifting after deletion.
+    @Test
+    void testMultipleEmployeesAndIndexShiftOnDelete() {
+        employeePayrollService.addEmployeePayrollData(
+                new EmployeePayrollDTO("Lisa", 2000)
+        );
+        employeePayrollService.addEmployeePayrollData(
+                new EmployeePayrollDTO("John", 3000)
+        );
+
+        assertEquals(2, employeePayrollService.getEmployeePayrollData().size());
+        assertEquals("Lisa", employeePayrollService.getEmployeePayrollDataById(1).getName());
+        assertEquals("John", employeePayrollService.getEmployeePayrollDataById(2).getName());
+
+        // Deleting position 1 should shift the second employee to position 1.
+        Map<String, Object> response = employeePayrollService.deleteEmployeePayrollData(1);
+        assertEquals("Employee deleted successfully", response.get("message"));
+        assertEquals(1, employeePayrollService.getEmployeePayrollData().size());
+        assertEquals("John", employeePayrollService.getEmployeePayrollDataById(1).getName());
+    }
+
+    // Test updating when multiple employees exist only modifies the first entry.
+    @Test
+    void testUpdateEmployeePayrollDataUpdatesOnlyFirstRecord() {
+        employeePayrollService.addEmployeePayrollData(
+                new EmployeePayrollDTO("Lisa", 2000)
+        );
+        employeePayrollService.addEmployeePayrollData(
+                new EmployeePayrollDTO("John", 3000)
+        );
+
+        EmployeePayrollModel updated = employeePayrollService.updateEmployeePayrollData(
+                new EmployeePayrollDTO("Lisa Updated", 2500)
+        );
+
+        assertNotNull(updated);
+        assertEquals("Lisa Updated", employeePayrollService.getEmployeePayrollDataById(1).getName());
+        assertEquals(2500, employeePayrollService.getEmployeePayrollDataById(1).getSalary());
+        assertEquals("John", employeePayrollService.getEmployeePayrollDataById(2).getName());
+        assertEquals(3000, employeePayrollService.getEmployeePayrollDataById(2).getSalary());
+    }
+
+    // Test deleting with zero or negative IDs returns not found and preserves data.
+    @Test
+    void testDeleteEmployeePayrollDataWithNonPositiveId() {
+        employeePayrollService.addEmployeePayrollData(
+                new EmployeePayrollDTO("Lisa", 2000)
+        );
+
+        Map<String, Object> zeroResponse = employeePayrollService.deleteEmployeePayrollData(0);
+        Map<String, Object> negativeResponse = employeePayrollService.deleteEmployeePayrollData(-5);
+
+        assertEquals("Employee not found", zeroResponse.get("message"));
+        assertEquals(0, zeroResponse.get("id"));
+        assertEquals("Employee not found", negativeResponse.get("message"));
+        assertEquals(-5, negativeResponse.get("id"));
+        assertEquals(1, employeePayrollService.getEmployeePayrollData().size());
+    }
 }
